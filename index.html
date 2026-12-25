@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#171020">
+<title>SLEEP PRO</title>
+<style>
+:root {
+  --bg:#171020; --card:#261b35; --pink:#f3a6d5;
+  --purple:#b99aff; --text:#fff5ff; --muted:#bcaecb;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0; padding:22px 16px 45px;
+  background:linear-gradient(160deg,#21142e,#100d19 70%);
+  color:var(--text); font-family:-apple-system,BlinkMacSystemFont,sans-serif;
+}
+main { max-width:520px; margin:auto; }
+header { text-align:center; padding:20px 0 25px; }
+.logo { font-size:43px; }
+h1 { margin:8px 0 5px; letter-spacing:4px; font-size:27px; }
+.subtitle { color:var(--muted); font-size:13px; }
+nav { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:18px; }
+nav button {
+  border:1px solid #49375e; background:#261b35; color:white;
+  padding:12px 5px; border-radius:14px; font-size:12px;
+}
+nav button.active { background:#a879cf; border-color:#d9b5ff; }
+.page { display:none; }
+.page.active { display:block; }
+.card {
+  background:linear-gradient(145deg,#30213f,#24192f);
+  border:1px solid #493458; border-radius:22px;
+  padding:19px; margin-bottom:14px;
+}
+h2 { font-size:19px; margin:0 0 15px; }
+p { color:var(--muted); line-height:1.5; font-size:13px; }
+label { display:block; color:#dfcde9; font-size:13px; margin:13px 0 7px; }
+input,select {
+  width:100%; padding:14px; border-radius:13px;
+  border:1px solid #57416b; background:#171020;
+  color:white; font-size:16px; color-scheme:dark;
+}
+.primary {
+  width:100%; border:0; border-radius:15px; padding:15px;
+  margin-top:15px; background:linear-gradient(100deg,#c58be9,#ed9dcc);
+  color:#21132d; font-size:15px; font-weight:700;
+}
+.result {
+  padding:15px; border-radius:15px; background:#392849;
+  margin-top:13px; line-height:1.6;
+}
+.big { font-size:32px; font-weight:700; color:var(--pink); }
+.statgrid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.stat {
+  background:#382747; border-radius:16px; padding:15px;
+}
+.stat strong { display:block; font-size:23px; color:var(--pink); margin-top:7px; }
+.stat span { font-size:12px; color:var(--muted); }
+.entry { border-bottom:1px solid #493458; padding:12px 0; }
+.entry:last-child { border:0; }
+.small { font-size:12px; color:var(--muted); }
+.delete { float:right; color:#f4a4c9; background:none; border:0; }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="logo">🌙</div>
+  <h1>SLEEP PRO</h1>
+  <div class="subtitle">Твой личный дневник сна</div>
+</header>
+
+<nav>
+  <button class="active" onclick="showPage('diary',this)">🌙 Сон</button>
+  <button onclick="showPage('plan',this)">⏰ План</button>
+  <button onclick="showPage('stats',this)">📊 Статистика</button>
+</nav>
+
+<section id="diary" class="page active">
+  <div class="card">
+    <h2>🌙 Записать сон</h2>
+    <p>Введи дату и время, когда ты заснула. Утром добавишь время пробуждения.</p>
+    <label>Когда ты заснула?</label>
+    <input id="sleepDate" type="date">
+    <label>Время засыпания</label>
+    <input id="sleepTime" type="time">
+    <button class="primary" onclick="saveSleep()">Сохранить засыпание</button>
+    <div id="sleepMessage"></div>
+  </div>
+
+  <div class="card">
+    <h2>☀️ Записать пробуждение</h2>
+    <label>Дата пробуждения</label>
+    <input id="wakeDate" type="date">
+    <label>Время пробуждения</label>
+    <input id="wakeTime" type="time">
+    <label>Как ты оцениваешь свой сон?</label>
+    <select id="quality">
+      <option value="5">5 — Отлично</option>
+      <option value="4">4 — Хорошо</option>
+      <option value="3" selected>3 — Нормально</option>
+      <option value="2">2 — Плохо</option>
+      <option value="1">1 — Очень плохо</option>
+    </select>
+    <button class="primary" onclick="saveWake()">Сохранить пробуждение</button>
+    <div id="wakeMessage"></div>
+  </div>
+</section>
+
+<section id="plan" class="page">
+  <div class="card">
+    <h2>🎯 Планировщик сна</h2>
+    <p>Укажи, когда тебе нужно проснуться. SLEEP PRO рассчитает, когда желательно заснуть и лечь в кровать.</p>
+    <label>Когда нужно проснуться?</label>
+    <input id="targetDate" type="date">
+    <label>Во сколько нужно проснуться?</label>
+    <input id="targetTime" type="time">
+    <label>Возрастная группа</label>
+    <select id="age">
+      <option value="teen">Подросток (13–17 лет)</option>
+      <option value="adult">Взрослый (18–64 года)</option>
+    </select>
+    <label>Сколько минут обычно нужно, чтобы заснуть?</label>
+    <input id="latency" type="number" min="0" max="120" value="15">
+    <button class="primary" onclick="calculatePlan()">Рассчитать время сна</button>
+    <div id="planResult"></div>
+  </div>
+</section>
+
+<section id="stats" class="page">
+  <div class="card">
+    <h2>📊 Твоя статистика</h2>
+    <div class="statgrid">
+      <div class="stat"><span>Средний сон</span><strong id="average">—</strong></div>
+      <div class="stat"><span>Записей</span><strong id="count">0</strong></div>
+      <div class="stat"><span>Средняя оценка</span><strong id="rating">—</strong></div>
+      <div class="stat"><span>Последний сон</span><strong id="last">—</strong></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>📅 История сна</h2>
+    <div id="history"></div>
+  </div>
+</section>
+
+</main>
+<script>
+const KEY = "sleeppro_history_v1";
+const PENDING = "sleeppro_pending_v1";
+let history = JSON.parse(localStorage.getItem(KEY) || "[]");
+let pending = JSON.parse(localStorage.getItem(PENDING) || "null");
+
+function localDate(d=new Date()) {
+  const y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,"0"),
+        day=String(d.getDate()).padStart(2,"0");
+  return `${y}-${m}-${day}`;
+}
+function setDefaults() {
+  const now=new Date();
+  document.getElementById("sleepDate").value=localDate(now);
+  document.getElementById("wakeDate").value=localDate(now);
+  document.getElementById("targetDate").value=localDate(new Date(now.getTime()+86400000));
+  document.getElementById("sleepTime").value="23:00";
+  document.getElementById("wakeTime").value="07:00";
+  document.getElementById("targetTime").value="07:00";
+}
+function showPage(id,button) {
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  button.classList.add("active");
+  if(id==="stats") renderStats();
+}
+function timestamp(date,time) {
+  if(!date || !time) return NaN;
+  return new Date(`${date}T${time}:00`).getTime();
+}
+function formatDuration(min) {
+  return `${Math.floor(min/60)} ч ${min%60} мин`;
+}
+function clock(ms) {
+  return new Date(ms).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});
+}
+function saveSleep() {
+  const start=timestamp(
+    document.getElementById("sleepDate").value,
+    document.getElementById("sleepTime").value
+  );
+  if(!Number.isFinite(start) || start>Date.now()+60000) {
+    alert("Проверь дату и время засыпания."); return;
+  }
+  pending={start};
+  localStorage.setItem(PENDING,JSON.stringify(pending));
+  document.getElementById("sleepMessage").innerHTML=
+    `<div class="result">💜 Записано! Засыпание: <b>${clock(start)}</b>.<br>Утром добавь время пробуждения.</div>`;
+}
+function saveWake() {
+  if(!pending) {
+    alert("Сначала запиши время засыпания."); return;
+  }
+  const end=timestamp(
+    document.getElementById("wakeDate").value,
+    document.getElementById("wakeTime").value
+  );
+  if(!Number.isFinite(end) || end<=pending.start || end>Date.now()+60000) {
+    alert("Время пробуждения должно быть позже времени засыпания. Проверь дату.");
+    return;
+  }
+  const minutes=Math.round((end-pending.start)/60000);
+  if(minutes>20*60) {
+    alert("Получилось больше 20 часов сна. Проверь даты и время.");
+    return;
+  }
+  const item={
+    id:Date.now(), start:pending.start, end,
+    minutes, quality:Number(document.getElementById("quality").value)
+  };
+  history.unshift(item);
+  history=history.slice(0,180);
+  localStorage.setItem(KEY,JSON.stringify(history));
+  pending=null;
+  localStorage.removeItem(PENDING);
+  document.getElementById("wakeMessage").innerHTML=
+    `<div class="result">✨ Ты спала <span class="big">${formatDuration(minutes)}</span><br>
+    Оценка качества: ${"★".repeat(item.quality)}${"☆".repeat(5-item.quality)}<br>
+    ${analysis(item)}</div>`;
+  renderStats();
+}
+function analysis(item) {
+  const age=document.getElementById("age").value;
+  const low=age==="teen"?480:420;
+  const high=age==="teen"?600:540;
+  if(item.minutes<low) return "Сна меньше рекомендуемого диапазона для выбранной возрастной группы. Попробуй выделить больше времени на отдых.";
+  if(item.minutes>high) return "Сна больше обычного рекомендуемого диапазона. Обрати внимание на самочувствие и регулярность режима.";
+  return "Продолжительность сна находится в обычном рекомендуемом диапазоне для выбранной возрастной группы.";
+}
+function calculatePlan() {
+  const date=document.getElementById("targetDate").value;
+  const time=document.getElementById("targetTime").value;
+  const wake=timestamp(date,time);
+  const latency=Math.max(0,Math.min(120,Number(document.getElementById("latency").value)||0));
+  if(!Number.isFinite(wake) || wake<=Date.now()) {
+    alert("Выбери будущее время пробуждения."); return;
+  }
+  const teen=document.getElementById("age").value==="teen";
+  const min=teen?480:420, max=teen?600:540;
+  const records=history.slice(0,14);
+  let desired;
+  if(records.length>=3) {
+    const avg=records.reduce((s,x)=>s+x.minutes,0)/records.length;
+    desired=Math.max(min,Math.min(max,avg));
+  } else {
+    desired=teen?510:480;
+  }
+  const asleep=wake-desired*60000;
+  const bedtime=asleep-latency*60000;
+  const result=document.getElementById("planResult");
+  result.innerHTML=`
+    <div class="result">
+      <p>Тебе желательно заснуть примерно в:</p>
+      <div class="big">${clock(asleep)}</div>
+      <p>Лучше лечь в кровать в:</p>
+      <div class="big">${clock(bedtime)}</div>
+      <p>Планируемый сон: <b>${formatDuration(Math.round(desired))}</b><br>
+      Время на засыпание: <b>${latency} минут</b></p>
+      <p>${records.length>=3
+        ?"Расчёт учитывает среднюю продолжительность последних записей, но не определяет точную потребность организма во сне."
+        :"Пока мало записей, используется ориентир по возрастной группе. После трёх записей расчёт начнёт учитывать твою историю."}</p>
+    </div>`;
+}
+function renderStats() {
+  document.getElementById("count").textContent=history.length;
+  if(!history.length) {
+    document.getElementById("average").textContent="—";
+    document.getElementById("rating").textContent="—";
+    document.getElementById("last").textContent="—";
+    document.getElementById("history").innerHTML="<p>Пока нет записей. Добавь свой первый сон 🌙</p>";
+    return;
+  }
+  const avg=history.reduce((s,x)=>s+x.minutes,0)/history.length;
+  const rating=history.reduce((s,x)=>s+x.quality,0)/history.length;
+  document.getElementById("average").textContent=formatDuration(Math.round(avg));
+  document.getElementById("rating").textContent=rating.toFixed(1)+"/5";
+  document.getElementById("last").textContent=formatDuration(history[0].minutes);
+  document.getElementById("history").innerHTML=history.map(x=>`
+    <div class="entry">
+      <button class="delete" onclick="removeEntry(${x.id})">Удалить</button>
+      <b>${new Date(x.start).toLocaleDateString("ru-RU")}</b>
+      <div class="small">Заснула ${clock(x.start)} · Проснулась ${clock(x.end)}</div>
+      <div>🌙 ${formatDuration(x.minutes)} · ${"★".repeat(x.quality)}${"☆".repeat(5-x.quality)}</div>
+    </div>`).join("");
+}
+function removeEntry(id) {
+  if(!confirm("Удалить эту запись?")) return;
+  history=history.filter(x=>x.id!==id);
+  localStorage.setItem(KEY,JSON.stringify(history));
+  renderStats();
+}
+setDefaults();
+renderStats();
+</script>
+</body>
+</html>
